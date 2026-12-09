@@ -1,0 +1,380 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Administrativo - Loja Estilo</title>
+    <style>
+        :root {
+            --bg: #fbfbfd;
+            --card-bg: #ffffff;
+            --text: #1d1d1f;
+            --text-light: #86868b;
+            --border: #e5e5ea;
+            --primary: #1d1d1f;
+            --danger: #ff3b30;
+            --edit: #007aff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding: 2rem;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+
+        .btn-voltar {
+            background: var(--card-bg);
+            color: var(--text);
+            text-decoration: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 30px;
+            border: 1px solid var(--border);
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: 0.2s;
+        }
+
+        .btn-voltar:hover {
+            background: #f5f5f7;
+        }
+
+        .box {
+            background: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
+            margin-bottom: 2rem;
+        }
+
+        .box h2 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        .box h2 span {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            font-weight: 400;
+            margin-left: 10px;
+        }
+
+        form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        form input[type="text"],
+        form input[type="number"],
+        form textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            background: var(--bg);
+            color: var(--text);
+            transition: border-color 0.2s;
+        }
+
+        form input:focus,
+        form textarea:focus {
+            outline: none;
+            border-color: var(--text);
+            background: #fff;
+        }
+
+        .upload-group {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: var(--bg);
+            border: 1px dashed var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+        }
+
+        .upload-group label {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .upload-group input[type="file"] {
+            font-size: 0.9rem;
+        }
+
+        form textarea {
+            grid-column: span 2;
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        form button {
+            grid-column: span 2;
+            padding: 1rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+            margin-top: 0.5rem;
+        }
+
+        form button:hover {
+            opacity: 0.8;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            padding: 1rem;
+            text-align: left;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-light);
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+            font-size: 0.95rem;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .img-mini {
+            width: 48px;
+            height: 48px;
+            object-fit: cover;
+            border-radius: 10px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+        }
+
+        .acoes {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-acao {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+
+        .btn-editar {
+            color: var(--edit);
+            background: rgba(0, 122, 255, 0.1);
+        }
+
+        .btn-editar:hover {
+            background: var(--edit);
+            color: #fff;
+        }
+
+        .btn-deletar {
+            color: var(--danger);
+            background: rgba(255, 59, 48, 0.1);
+        }
+
+        .btn-deletar:hover {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        .flash {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .badge {
+            background: var(--bg);
+            padding: 0.3rem 0.6rem;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            border: 1px solid var(--border);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Painel de Controle</h1>
+            <a href="/" class="btn-voltar">⬅ Voltar para a Loja</a>
+        </div>
+
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        {% for m in messages %}
+        <div class="flash">{{ m }}</div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <div class="box">
+            {% if editando %}
+            <h2>Editar Produto</h2>
+            <form action="{{ url_for('admin_editar', id=editando['id']) }}" method="POST" enctype="multipart/form-data">
+                <input type="text" name="nome" value="{{ editando['nome'] }}" placeholder="Nome da Roupa" required>
+                <input type="number" step="0.01" name="preco" value="{{ editando['preco'] }}" placeholder="Preço"
+                    required>
+                <input type="text" name="tamanho" value="{{ editando['tamanho'] }}" placeholder="Tamanho" required>
+                <input type="text" name="cor" value="{{ editando['cor'] }}" placeholder="Cor" required>
+                <input type="number" name="estoque" value="{{ editando['estoque'] }}" placeholder="Estoque" required>
+
+                <input type="text" name="link_imagem" placeholder="Cole o link da imagem (Opcional)">
+                <div class="upload-group">
+                    <label>Ou faça upload de uma foto do PC:</label>
+                    <input type="file" name="foto" accept="image/*">
+                </div>
+
+                <textarea name="descricao" placeholder="Descrição..." required>{{ editando['descricao'] }}</textarea>
+                <button type="submit" style="background: #007aff;">Salvar Alterações</button>
+            </form>
+            {% else %}
+            <h2>Adicionar Nova Roupa</h2>
+            <form action="{{ url_for('admin_adicionar') }}" method="POST" enctype="multipart/form-data">
+                <input type="text" name="nome" placeholder="Nome da Roupa (Ex: Camisa Polo)" required>
+                <input type="number" step="0.01" name="preco" placeholder="Preço (Ex: 89.90)" required>
+                <input type="text" name="tamanho" placeholder="Tamanhos (Ex: P, M, G)" required>
+                <input type="text" name="cor" placeholder="Cor (Ex: Azul)" required>
+                <input type="number" name="estoque" placeholder="Estoque (Ex: 10)" required>
+
+                <input type="text" name="link_imagem" placeholder="Cole o link da imagem (Ex: https://...)">
+                <div class="upload-group">
+                    <label>Ou faça upload de uma foto do PC:</label>
+                    <input type="file" name="foto" accept="image/*">
+                </div>
+
+                <textarea name="descricao" placeholder="Descrição detalhada da roupa..." required></textarea>
+                <button type="submit">Adicionar Produto</button>
+            </form>
+            {% endif %}
+        </div>
+
+        <div class="box">
+            <h2>Produtos Cadastrados <span>{{ produtos|length }} itens</span></h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Foto</th>
+                        <th>Nome</th>
+                        <th>Preço</th>
+                        <th>Estoque</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in produtos %}
+                    <tr>
+                        <td>
+                            {% if p['imagem'] and p['imagem'].startswith('http') %}
+                            <img src="{{ p['imagem'] }}" class="img-mini">
+                            {% elif p['imagem'] and p['imagem'] != '👕' %}
+                            <img src="{{ url_for('static', filename=p['imagem']) }}" class="img-mini">
+                            {% else %}
+                            <span style="font-size: 1.5rem;">{{ p['imagem'] }}</span>
+                            {% endif %}
+                        </td>
+                        <td><strong>{{ p['nome'] }}</strong></td>
+                        <td>R$ {{ "%.2f"|format(p['preco']) }}</td>
+                        <td>{{ p['estoque'] }} un.</td>
+                        <td>
+                            <div class="acoes">
+                                <a href="{{ url_for('admin_secreto', editar=p['id']) }}"
+                                    class="btn-acao btn-editar">Editar</a>
+                                <a href="{{ url_for('admin_deletar', id=p['id']) }}" class="btn-acao btn-deletar"
+                                    onclick="return confirm('Apagar este produto?')">Apagar</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="box">
+            <h2>Últimos Pedidos</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Cliente</th>
+                        <th>Total</th>
+                        <th>Data</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ped in pedidos %}
+                    <tr>
+                        <td><span class="badge">#{{ ped['id'] }}</span></td>
+                        <td><strong>{{ ped['cliente'] }}</strong></td>
+                        <td>R$ {{ "%.2f"|format(ped['total']) }}</td>
+                        <td style="color: var(--text-light);">{{ ped['data'] }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" style="text-align: center; color: var(--text-light); padding: 2rem;">Nenhum
+                            pedido realizado ainda.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+
+</html>

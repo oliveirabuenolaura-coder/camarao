@@ -1,0 +1,25 @@
+
+{% extends 'base.html' %}
+{% block content %}
+<div class="produto-detalhe">
+    <div class="img-grande">
+        {% if produto['imagem'] and produto['imagem'].startswith('http') %}
+        <img src="{{ produto['imagem'] }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 12px;">
+        {% elif produto['imagem'] and produto['imagem'] != '👕' %}
+        <img src="{{ url_for('static', filename=produto['imagem']) }}"
+            style="width: 100%; height: 100%; object-fit: cover; border-radius: 12px;">
+        {% else %}
+        {{ produto['imagem'] }}
+        {% endif %}
+    </div>
+    <div class="info-produto">
+        <h2>{{ produto['nome'] }}</h2>
+        <p class="descricao">{{ produto['descricao'] }}</p>
+        <p class="preco">R$ {{ "%.2f"|format(produto['preco']) }}</p>
+        <p><strong>Tamanho:</strong> {{ produto['tamanho'] }}</p>
+        <p><strong>Cor:</strong> {{ produto['cor'] }}</p>
+        <p><strong>Estoque:</strong> {{ produto['estoque'] }} unidades</p>
+        <a class="btn btn-grande" href="{{ url_for('add_carrinho', id=produto['id']) }}">Adicionar ao Carrinho 🛒</a>
+    </div>
+</div>
+{% endblock %}

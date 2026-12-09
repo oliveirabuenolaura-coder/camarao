@@ -1,0 +1,48 @@
+
+{% extends 'base.html' %}
+{% block content %}
+<h2>🛒 Meu Carrinho</h2>
+{% if itens %}
+<div class="tabela-container">
+    <table>
+        <tr>
+            <th>Produto</th>
+            <th>Qtd</th>
+            <th>Preço</th>
+            <th>Subtotal</th>
+            <th>Ação</th>
+        </tr>
+        {% for i in itens %}
+        <tr>
+            <td>
+                {% if i['imagem'] and i['imagem'].startswith('http') %}
+                <img src="{{ i['imagem'] }}"
+                    style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px; vertical-align: middle; margin-right: 10px;">
+                {% elif i['imagem'] and i['imagem'] != '👕' %}
+                <img src="{{ url_for('static', filename=i['imagem']) }}"
+                    style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px; vertical-align: middle; margin-right: 10px;">
+                {% else %}
+                {{ i['imagem'] }}
+                {% endif %}
+                {{ i['nome'] }}
+            </td>
+            <td>{{ i['quantidade'] }}</td>
+            <td>R$ {{ "%.2f"|format(i['preco']) }}</td>
+            <td>R$ {{ "%.2f"|format(i['preco'] * i['quantidade']) }}</td>
+            <td><a href="{{ url_for('remover', id=i['id']) }}" class="btn-remover">❌ Remover</a></td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+<h3 class="total">Total: R$ {{ "%.2f"|format(total) }}</h3>
+<form method="POST" action="{{ url_for('finalizar') }}" class="form-finalizar">
+    <input type="text" name="cliente" placeholder="Seu nome completo" required>
+    <button type="submit" class="btn btn-grande">Finalizar Pedido ✅</button>
+</form>
+{% else %}
+<div class="vazio">
+    <p>Seu carrinho está vazio. 😢</p>
+    <a href="{{ url_for('index') }}" class="btn">Voltar às compras</a>
+</div>
+{% endif %}
+{% endblock %}
