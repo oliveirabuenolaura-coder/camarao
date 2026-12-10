@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-br">
 
@@ -8,14 +7,14 @@
     <title>Painel Administrativo - Loja Estilo</title>
     <style>
         :root {
-            --bg: #fbfbfd;
-            --card-bg: #ffffff;
+            --bg: #f5f5f7;
+            --sidebar-bg: #ffffff;
             --text: #1d1d1f;
             --text-light: #86868b;
             --border: #e5e5ea;
             --primary: #1d1d1f;
+            --accent: #ff6b9d;
             --danger: #ff3b30;
-            --edit: #007aff;
         }
 
         * {
@@ -28,135 +27,128 @@
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background: var(--bg);
             color: var(--text);
-            padding: 2rem;
-            -webkit-font-smoothing: antialiased;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
         }
 
-        .container {
-            max-width: 1000px;
-            margin: 0 auto;
+        /* BARRA LATERAL (SIDEBAR) */
+        .sidebar {
+            width: 260px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 2rem 1rem;
+            height: 100vh;
         }
 
-        .header {
+        .sidebar h2 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            padding-left: 1rem;
+        }
+
+        .sidebar a.nav-link {
+            display: block;
+            padding: 1rem;
+            color: var(--text-light);
+            text-decoration: none;
+            font-weight: 500;
+            border-radius: 12px;
+            margin-bottom: 0.5rem;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+
+        .sidebar a.nav-link:hover,
+        .sidebar a.nav-link.active {
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .sidebar a.nav-link.active {
+            font-weight: 600;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            border-top: 1px solid var(--border);
+            padding-top: 1.5rem;
+        }
+
+        /* CONTEÚDO PRINCIPAL */
+        .main-content {
+            flex: 1;
+            padding: 3rem;
+            overflow-y: auto;
+        }
+
+        .top-bar {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 3rem;
+            margin-bottom: 2rem;
         }
 
-        .header h1 {
-            font-size: 1.8rem;
-            font-weight: 600;
+        .top-bar h1 {
+            font-size: 2rem;
+            font-weight: 700;
             letter-spacing: -0.5px;
         }
 
         .btn-voltar {
-            background: var(--card-bg);
+            background: white;
             color: var(--text);
             text-decoration: none;
-            padding: 0.6rem 1.2rem;
+            padding: 0.7rem 1.5rem;
             border-radius: 30px;
             border: 1px solid var(--border);
-            font-weight: 500;
+            font-weight: 600;
             font-size: 0.9rem;
             transition: 0.2s;
+            text-align: center;
         }
 
         .btn-voltar:hover {
-            background: #f5f5f7;
+            background: var(--bg);
         }
 
+        /* SEÇÕES (OCULTAS POR PADRÃO) */
+        .section {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* CARDS E TABELAS */
         .box {
-            background: var(--card-bg);
-            padding: 2.5rem;
+            background: white;
+            padding: 2rem;
             border-radius: 20px;
             box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
             margin-bottom: 2rem;
         }
 
-        .box h2 {
+        .box h3 {
             font-size: 1.2rem;
-            font-weight: 600;
             margin-bottom: 1.5rem;
-        }
-
-        .box h2 span {
-            font-size: 0.9rem;
-            color: var(--text-light);
-            font-weight: 400;
-            margin-left: 10px;
-        }
-
-        form {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1rem;
-        }
-
-        form input[type="text"],
-        form input[type="number"],
-        form textarea {
-            width: 100%;
-            padding: 1rem;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            font-family: inherit;
-            font-size: 0.95rem;
-            background: var(--bg);
-            color: var(--text);
-            transition: border-color 0.2s;
-        }
-
-        form input:focus,
-        form textarea:focus {
-            outline: none;
-            border-color: var(--text);
-            background: #fff;
-        }
-
-        .upload-group {
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            background: var(--bg);
-            border: 1px dashed var(--border);
-            border-radius: 12px;
-            padding: 1rem;
-        }
-
-        .upload-group label {
-            font-size: 0.85rem;
-            color: var(--text-light);
-            margin-bottom: 0.5rem;
-            font-weight: 500;
-        }
-
-        .upload-group input[type="file"] {
-            font-size: 0.9rem;
-        }
-
-        form textarea {
-            grid-column: span 2;
-            resize: vertical;
-            min-height: 100px;
-        }
-
-        form button {
-            grid-column: span 2;
-            padding: 1rem;
-            background: var(--primary);
-            color: white;
-            border: none;
-            border-radius: 30px;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: opacity 0.2s;
-            margin-top: 0.5rem;
-        }
-
-        form button:hover {
-            opacity: 0.8;
         }
 
         table {
@@ -186,14 +178,84 @@
         }
 
         .img-mini {
-            width: 48px;
-            height: 48px;
+            width: 50px;
+            height: 50px;
             object-fit: cover;
-            border-radius: 10px;
+            border-radius: 8px;
             background: var(--bg);
             border: 1px solid var(--border);
         }
 
+        /* FORMULÁRIO */
+        form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.2rem;
+        }
+
+        form input[type="text"],
+        form input[type="number"],
+        form textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            background: var(--bg);
+            color: var(--text);
+            transition: border-color 0.2s;
+        }
+
+        form input:focus,
+        form textarea:focus {
+            outline: none;
+            border-color: var(--text);
+            background: #fff;
+        }
+
+        form textarea {
+            grid-column: span 2;
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .upload-group {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: var(--bg);
+            border: 1px dashed var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+        }
+
+        .upload-group label {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        form button {
+            grid-column: span 2;
+            padding: 1.2rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+            margin-top: 0.5rem;
+        }
+
+        form button:hover {
+            opacity: 0.8;
+        }
+
+        /* BOTÕES DE AÇÃO */
         .acoes {
             display: flex;
             gap: 0.5rem;
@@ -203,18 +265,18 @@
             padding: 0.5rem 1rem;
             border-radius: 20px;
             text-decoration: none;
-            font-size: 0.85rem;
-            font-weight: 500;
+            font-size: 0.8rem;
+            font-weight: 600;
             transition: 0.2s;
         }
 
         .btn-editar {
-            color: var(--edit);
+            color: #007aff;
             background: rgba(0, 122, 255, 0.1);
         }
 
         .btn-editar:hover {
-            background: var(--edit);
+            background: #007aff;
             color: #fff;
         }
 
@@ -228,6 +290,15 @@
             color: #fff;
         }
 
+        .badge {
+            background: var(--bg);
+            padding: 0.3rem 0.6rem;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            border: 1px solid var(--border);
+        }
+
         .flash {
             background: #e8f5e9;
             color: #2e7d32;
@@ -237,24 +308,25 @@
             font-weight: 500;
             text-align: center;
         }
-
-        .badge {
-            background: var(--bg);
-            padding: 0.3rem 0.6rem;
-            border-radius: 6px;
-            font-family: monospace;
-            font-size: 0.85rem;
-            border: 1px solid var(--border);
-        }
     </style>
 </head>
 
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>Painel de Controle</h1>
-            <a href="/" class="btn-voltar">⬅ Voltar para a Loja</a>
+
+    <!-- BARRA LATERAL -->
+    <aside class="sidebar">
+        <h2>🕵️ Painel Admin</h2>
+        <a href="#" class="nav-link" data-target="pedidos">📦 Pedidos</a>
+        <a href="#" class="nav-link" data-target="produtos">👕 Meus Produtos</a>
+        <a href="#" class="nav-link" data-target="cadastrar">➕ Cadastrar Roupa</a>
+
+        <div class="sidebar-bottom">
+            <a href="/" class="btn-voltar" style="display: block;">⬅ Voltar para a Loja</a>
         </div>
+    </aside>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="main-content">
 
         {% with messages = get_flashed_messages() %}
         {% if messages %}
@@ -264,117 +336,164 @@
         {% endif %}
         {% endwith %}
 
-        <div class="box">
+        <!-- SEÇÃO 1: PEDIDOS -->
+        <section id="pedidos" class="section">
+            <div class="top-bar">
+                <h1>Últimos Pedidos</h1>
+            </div>
+            <div class="box">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Cliente</th>
+                            <th>CPF</th>
+                            <th>Total</th>
+                            <th>Data</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ped in pedidos %}
+                        <tr>
+                            <td><span class="badge">#{{ ped['id'] }}</span></td>
+                            <td><strong>{{ ped['cliente'] }}</strong></td>
+                            <td>{{ ped['cpf'] }}</td>
+                            <td style="color: var(--accent); font-weight: 600;">R$ {{ "%.2f"|format(ped['total']) }}
+                            </td>
+                            <td style="color: var(--text-light);">{{ ped['data'] }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: var(--text-light); padding: 2rem;">Nenhum
+                                pedido realizado ainda.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 2: PRODUTOS -->
+        <section id="produtos" class="section">
+            <div class="top-bar">
+                <h1>Meus Produtos</h1>
+            </div>
+            <div class="box">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Foto</th>
+                            <th>Nome</th>
+                            <th>Preço</th>
+                            <th>Estoque</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in produtos %}
+                        <tr>
+                            <td>
+                                {% if p['imagem'] and p['imagem'].startswith('http') %}
+                                <img src="{{ p['imagem'] }}" class="img-mini">
+                                {% elif p['imagem'] and p['imagem'] != '👕' %}
+                                <img src="{{ url_for('static', filename=p['imagem']) }}" class="img-mini">
+                                {% else %}
+                                <span style="font-size: 1.5rem;">{{ p['imagem'] }}</span>
+                                {% endif %}
+                            </td>
+                            <td><strong>{{ p['nome'] }}</strong></td>
+                            <td>R$ {{ "%.2f"|format(p['preco']) }}</td>
+                            <td>{{ p['estoque'] }} un.</td>
+                            <td>
+                                <div class="acoes">
+                                    <a href="{{ url_for('admin_secreto', editar=p['id']) }}"
+                                        class="btn-acao btn-editar">Editar</a>
+                                    <a href="{{ url_for('admin_deletar', id=p['id']) }}" class="btn-acao btn-deletar"
+                                        onclick="return confirm('Apagar este produto?')">Apagar</a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 3: CADASTRAR / EDITAR -->
+        <section id="cadastrar" class="section">
+            <div class="top-bar">
+                <h1>{% if editando %}Editar Roupa{% else %}Cadastrar Nova Roupa{% endif %}</h1>
+            </div>
+            <div class="box">
+                {% if editando %}
+                <form action="{{ url_for('admin_editar', id=editando['id']) }}" method="POST"
+                    enctype="multipart/form-data">
+                    <input type="text" name="nome" value="{{ editando['nome'] }}" placeholder="Nome da Roupa" required>
+                    <input type="number" step="0.01" name="preco" value="{{ editando['preco'] }}" placeholder="Preço"
+                        required>
+                    <input type="text" name="tamanho" value="{{ editando['tamanho'] }}" placeholder="Tamanho" required>
+                    <input type="text" name="cor" value="{{ editando['cor'] }}" placeholder="Cor" required>
+                    <input type="number" name="estoque" value="{{ editando['estoque'] }}" placeholder="Estoque"
+                        required>
+                    <input type="text" name="link_imagem" placeholder="Cole o link da imagem (Opcional)">
+                    <div class="upload-group">
+                        <label>Ou faça upload de uma foto do PC:</label>
+                        <input type="file" name="foto" accept="image/*">
+                    </div>
+                    <textarea name="descricao" placeholder="Descrição..."
+                        required>{{ editando['descricao'] }}</textarea>
+                    <button type="submit" style="background: #007aff;">Salvar Alterações</button>
+                </form>
+                {% else %}
+                <form action="{{ url_for('admin_adicionar') }}" method="POST" enctype="multipart/form-data">
+                    <input type="text" name="nome" placeholder="Nome da Roupa (Ex: Camisa Polo)" required>
+                    <input type="number" step="0.01" name="preco" placeholder="Preço (Ex: 89.90)" required>
+                    <input type="text" name="tamanho" placeholder="Tamanhos (Ex: P, M, G)" required>
+                    <input type="text" name="cor" placeholder="Cor (Ex: Azul)" required>
+                    <input type="number" name="estoque" placeholder="Estoque (Ex: 10)" required>
+                    <input type="text" name="link_imagem" placeholder="Cole o link da imagem (Ex: https://...)">
+                    <div class="upload-group">
+                        <label>Ou faça upload de uma foto do PC:</label>
+                        <input type="file" name="foto" accept="image/*">
+                    </div>
+                    <textarea name="descricao" placeholder="Descrição detalhada da roupa..." required></textarea>
+                    <button type="submit">Adicionar Produto</button>
+                </form>
+                {% endif %}
+            </div>
+        </section>
+
+    </main>
+
+    <!-- SCRIPT PARA TROCAR DE ABA -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const links = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('.section');
+
+            // Se houver um produto sendo editado, abre a aba de cadastro automaticamente
             {% if editando %}
-            <h2>Editar Produto</h2>
-            <form action="{{ url_for('admin_editar', id=editando['id']) }}" method="POST" enctype="multipart/form-data">
-                <input type="text" name="nome" value="{{ editando['nome'] }}" placeholder="Nome da Roupa" required>
-                <input type="number" step="0.01" name="preco" value="{{ editando['preco'] }}" placeholder="Preço"
-                    required>
-                <input type="text" name="tamanho" value="{{ editando['tamanho'] }}" placeholder="Tamanho" required>
-                <input type="text" name="cor" value="{{ editando['cor'] }}" placeholder="Cor" required>
-                <input type="number" name="estoque" value="{{ editando['estoque'] }}" placeholder="Estoque" required>
-
-                <input type="text" name="link_imagem" placeholder="Cole o link da imagem (Opcional)">
-                <div class="upload-group">
-                    <label>Ou faça upload de uma foto do PC:</label>
-                    <input type="file" name="foto" accept="image/*">
-                </div>
-
-                <textarea name="descricao" placeholder="Descrição..." required>{{ editando['descricao'] }}</textarea>
-                <button type="submit" style="background: #007aff;">Salvar Alterações</button>
-            </form>
+            document.getElementById('cadastrar').classList.add('active');
+            document.querySelector('[data-target="cadastrar"]').classList.add('active');
             {% else %}
-            <h2>Adicionar Nova Roupa</h2>
-            <form action="{{ url_for('admin_adicionar') }}" method="POST" enctype="multipart/form-data">
-                <input type="text" name="nome" placeholder="Nome da Roupa (Ex: Camisa Polo)" required>
-                <input type="number" step="0.01" name="preco" placeholder="Preço (Ex: 89.90)" required>
-                <input type="text" name="tamanho" placeholder="Tamanhos (Ex: P, M, G)" required>
-                <input type="text" name="cor" placeholder="Cor (Ex: Azul)" required>
-                <input type="number" name="estoque" placeholder="Estoque (Ex: 10)" required>
-
-                <input type="text" name="link_imagem" placeholder="Cole o link da imagem (Ex: https://...)">
-                <div class="upload-group">
-                    <label>Ou faça upload de uma foto do PC:</label>
-                    <input type="file" name="foto" accept="image/*">
-                </div>
-
-                <textarea name="descricao" placeholder="Descrição detalhada da roupa..." required></textarea>
-                <button type="submit">Adicionar Produto</button>
-            </form>
+            document.getElementById('pedidos').classList.add('active');
+            document.querySelector('[data-target="pedidos"]').classList.add('active');
             {% endif %}
-        </div>
 
-        <div class="box">
-            <h2>Produtos Cadastrados <span>{{ produtos|length }} itens</span></h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Foto</th>
-                        <th>Nome</th>
-                        <th>Preço</th>
-                        <th>Estoque</th>
-                        <th>Ações</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for p in produtos %}
-                    <tr>
-                        <td>
-                            {% if p['imagem'] and p['imagem'].startswith('http') %}
-                            <img src="{{ p['imagem'] }}" class="img-mini">
-                            {% elif p['imagem'] and p['imagem'] != '👕' %}
-                            <img src="{{ url_for('static', filename=p['imagem']) }}" class="img-mini">
-                            {% else %}
-                            <span style="font-size: 1.5rem;">{{ p['imagem'] }}</span>
-                            {% endif %}
-                        </td>
-                        <td><strong>{{ p['nome'] }}</strong></td>
-                        <td>R$ {{ "%.2f"|format(p['preco']) }}</td>
-                        <td>{{ p['estoque'] }} un.</td>
-                        <td>
-                            <div class="acoes">
-                                <a href="{{ url_for('admin_secreto', editar=p['id']) }}"
-                                    class="btn-acao btn-editar">Editar</a>
-                                <a href="{{ url_for('admin_deletar', id=p['id']) }}" class="btn-acao btn-deletar"
-                                    onclick="return confirm('Apagar este produto?')">Apagar</a>
-                            </div>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
+            links.forEach(link => {
+                link.addEventListener('click', function (e) {
+                    e.preventDefault();
 
-        <div class="box">
-            <h2>Últimos Pedidos</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Cliente</th>
-                        <th>Total</th>
-                        <th>Data</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for ped in pedidos %}
-                    <tr>
-                        <td><span class="badge">#{{ ped['id'] }}</span></td>
-                        <td><strong>{{ ped['cliente'] }}</strong></td>
-                        <td>R$ {{ "%.2f"|format(ped['total']) }}</td>
-                        <td style="color: var(--text-light);">{{ ped['data'] }}</td>
-                    </tr>
-                    {% else %}
-                    <tr>
-                        <td colspan="4" style="text-align: center; color: var(--text-light); padding: 2rem;">Nenhum
-                            pedido realizado ainda.</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </div>
+                    links.forEach(l => l.classList.remove('active'));
+                    sections.forEach(s => s.classList.remove('active'));
+
+                    this.classList.add('active');
+                    const targetId = this.getAttribute('data-target');
+                    document.getElementById(targetId).classList.add('active');
+                });
+            });
+        });
+    </script>
 </body>
 
 </html>

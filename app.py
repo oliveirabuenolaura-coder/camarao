@@ -16,6 +16,9 @@ app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 criar_banco()
 
+# ==========================================
+# CONFIGURAÇÃO DO FLASK-LOGIN
+# ==========================================
 login_manager = LoginManager()
 login_manager.init_app(app)
 login_manager.login_view = 'login'
@@ -43,6 +46,9 @@ def load_user(user_id):
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
+# ==========================================
+# ROTAS DA LOJA (VITRINE)
+# ==========================================
 @app.route('/')
 def index():
     conn = get_db_connection()
@@ -53,7 +59,6 @@ def index():
     conn.close()
     return render_template('index.html', produtos=produtos)
 
-# ROTA DO PRODUTO (Estava faltando ou com erro)
 @app.route('/produto/<int:id>')
 def produto(id):
     conn = get_db_connection()
@@ -66,6 +71,9 @@ def produto(id):
         return "Produto não encontrado", 404
     return render_template('produto.html', produto=p)
 
+# ==========================================
+# ROTAS DO CARRINHO (Exigem Login)
+# ==========================================
 @app.route('/add_carrinho/<int:id>')
 @login_required
 def add_carrinho(id):
@@ -122,11 +130,9 @@ def finalizar():
     itens = cursor.fetchall()
     total = sum(i['preco'] * i['quantidade'] for i in itens)
     
-    cursor.execute('''
-        INSERT INTO pedidos (usuario_id, cliente, cpf, total) VALUES (%s, %s, %s, %s)
-    ''', (current_user.id, current_user.nome, cpf, total))
-    
+    cursor.execute('INSERT INTO pedidos (usuario_id, cliente, cpf, total) VALUES (%s, %s, %s, %s)', (current_user.id, current_user.nome, cpf, total))
     cursor.execute('DELETE FROM carrinho WHERE usuario_id = %s', (current_user.id,))
+    
     conn.commit()
     cursor.close()
     conn.close()
@@ -145,7 +151,7 @@ def meus_pedidos():
     return render_template('meus_pedidos.html', pedidos=pedidos)
 
 # ==========================================
-# AUTENTICAÇÃO
+# ROTAS DE AUTENTICAÇÃO
 # ==========================================
 @app.route('/cadastro', methods=['GET', 'POST'])
 def cadastro():
@@ -192,6 +198,7 @@ def login():
             return redirect(url_for('index'))
         else:
             flash('E-mail ou senha incorretos.', 'error')
+            
     return render_template('login.html')
 
 @app.route('/logout')
@@ -202,7 +209,7 @@ def logout():
     return redirect(url_for('index'))
 
 # ==========================================
-# PAINEL ADMINISTRATIVO 
+# PAINEL ADMINISTRATIVO (Protegido)
 # ==========================================
 @app.route('/admin-secreto')
 @login_required
@@ -213,8 +220,10 @@ def admin_secreto():
 
     conn = get_db_connection()
     cursor = conn.cursor(cursor_factory=psycopg2.extras.DictCursor)
+    
     cursor.execute('SELECT * FROM produtos')
     produtos = cursor.fetchall()
+    
     cursor.execute('SELECT * FROM pedidos ORDER BY data DESC')
     pedidos = cursor.fetchall()
     
@@ -232,6 +241,7 @@ def admin_secreto():
 @login_required
 def admin_adicionar():
     if current_user.email != 'admin@loja.com': return redirect(url_for('index'))
+    
     nome = request.form['nome']
     descricao = request.form['descricao']
     preco = request.form['preco']
@@ -267,6 +277,7 @@ def admin_adicionar():
 @login_required
 def admin_editar(id):
     if current_user.email != 'admin@loja.com': return redirect(url_for('index'))
+    
     conn = get_db_connection()
     cursor = conn.cursor(cursor_factory=psycopg2.extras.DictCursor)
     cursor.execute('SELECT * FROM produtos WHERE id = %s', (id,))
@@ -306,6 +317,7 @@ def admin_editar(id):
 @login_required
 def admin_deletar(id):
     if current_user.email != 'admin@loja.com': return redirect(url_for('index'))
+    
     conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute('DELETE FROM produtos WHERE id = %s', (id,))
