@@ -228,7 +228,8 @@ def admin_secreto():
     cursor.execute('SELECT * FROM pedidos ORDER BY data DESC')
     pedidos = cursor.fetchall()
     
-    cursor.execute('SELECT id, nome, email, cpf FROM usuarios ORDER BY id DESC')
+    # AQUI ESTÁ A MÁGICA: Busca todos os usuários, MENOS o admin@loja.com
+    cursor.execute("SELECT id, nome, email, cpf FROM usuarios WHERE email != 'admin@loja.com' ORDER BY id DESC")
     usuarios = cursor.fetchall()
     
     # Lógica para editar produto

@@ -15,6 +15,7 @@
             --primary: #1d1d1f;
             --accent: #ff6b9d;
             --danger: #ff3b30;
+            --success: #34c759;
         }
 
         * {
@@ -32,7 +33,7 @@
             overflow: hidden;
         }
 
-        /* BARRA LATERAL (SIDEBAR) */
+        /* BARRA LATERAL */
         .sidebar {
             width: 260px;
             background: var(--sidebar-bg);
@@ -98,24 +99,40 @@
             letter-spacing: -0.5px;
         }
 
-        .btn-voltar {
+        /* CARDS DASHBOARD */
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .dash-card {
             background: white;
-            color: var(--text);
-            text-decoration: none;
-            padding: 0.7rem 1.5rem;
-            border-radius: 30px;
-            border: 1px solid var(--border);
-            font-weight: 600;
-            font-size: 0.9rem;
-            transition: 0.2s;
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
             text-align: center;
         }
 
-        .btn-voltar:hover {
-            background: var(--bg);
+        .dash-card h3 {
+            font-size: 1rem;
+            color: var(--text-light);
+            font-weight: 500;
+            margin-bottom: 0.5rem;
         }
 
-        /* SEÇÕES (OCULTAS POR PADRÃO) */
+        .dash-card p {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .dash-card .money {
+            color: var(--success);
+        }
+
+        /* SEÇÕES */
         .section {
             display: none;
             animation: fadeIn 0.3s ease;
@@ -137,18 +154,13 @@
             }
         }
 
-        /* CARDS E TABELAS */
+        /* TABELAS */
         .box {
             background: white;
             padding: 2rem;
             border-radius: 20px;
             box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
             margin-bottom: 2rem;
-        }
-
-        .box h3 {
-            font-size: 1.2rem;
-            margin-bottom: 1.5rem;
         }
 
         table {
@@ -316,12 +328,16 @@
     <!-- BARRA LATERAL -->
     <aside class="sidebar">
         <h2>🕵️ Painel Admin</h2>
+        <a href="#" class="nav-link" data-target="dashboard">📊 Visão Geral</a>
         <a href="#" class="nav-link" data-target="pedidos">📦 Pedidos</a>
         <a href="#" class="nav-link" data-target="produtos">👕 Meus Produtos</a>
+        <a href="#" class="nav-link" data-target="clientes">👥 Clientes</a>
         <a href="#" class="nav-link" data-target="cadastrar">➕ Cadastrar Roupa</a>
 
         <div class="sidebar-bottom">
-            <a href="/" class="btn-voltar" style="display: block;">⬅ Voltar para a Loja</a>
+            <a href="/" class="btn-voltar"
+                style="display: block; text-align: center; text-decoration: none; color: var(--text-light);">⬅ Voltar
+                para a Loja</a>
         </div>
     </aside>
 
@@ -335,6 +351,31 @@
         {% endfor %}
         {% endif %}
         {% endwith %}
+
+        <!-- SEÇÃO 0: DASHBOARD -->
+        <section id="dashboard" class="section">
+            <div class="top-bar">
+                <h1>Visão Geral</h1>
+            </div>
+            <div class="dashboard-cards">
+                <div class="dash-card">
+                    <h3>Faturamento Total</h3>
+                    <p class="money">R$ {{ "%.2f"|format(total_vendas) }}</p>
+                </div>
+                <div class="dash-card">
+                    <h3>Pedidos Realizados</h3>
+                    <p>{{ qtd_pedidos }}</p>
+                </div>
+                <div class="dash-card">
+                    <h3>Produtos Cadastrados</h3>
+                    <p>{{ qtd_produtos }}</p>
+                </div>
+                <div class="dash-card">
+                    <h3>Clientes na Base</h3>
+                    <p>{{ qtd_clientes }}</p>
+                </div>
+            </div>
+        </section>
 
         <!-- SEÇÃO 1: PEDIDOS -->
         <section id="pedidos" class="section">
@@ -358,7 +399,7 @@
                             <td><span class="badge">#{{ ped['id'] }}</span></td>
                             <td><strong>{{ ped['cliente'] }}</strong></td>
                             <td>{{ ped['cpf'] }}</td>
-                            <td style="color: var(--accent); font-weight: 600;">R$ {{ "%.2f"|format(ped['total']) }}
+                            <td style="color: var(--success); font-weight: 600;">R$ {{ "%.2f"|format(ped['total']) }}
                             </td>
                             <td style="color: var(--text-light);">{{ ped['data'] }}</td>
                         </tr>
@@ -419,6 +460,40 @@
             </div>
         </section>
 
+        <!-- SEÇÃO 4: CLIENTES -->
+        <section id="clientes" class="section">
+            <div class="top-bar">
+                <h1>Clientes Cadastrados</h1>
+            </div>
+            <div class="box">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nome</th>
+                            <th>E-mail</th>
+                            <th>CPF</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in usuarios %}
+                        <tr>
+                            <td><span class="badge">#{{ u['id'] }}</span></td>
+                            <td><strong>{{ u['nome'] }}</strong></td>
+                            <td>{{ u['email'] }}</td>
+                            <td>{{ u['cpf'] if u['cpf'] else 'Não informado' }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" style="text-align: center; color: var(--text-light); padding: 2rem;">Nenhum
+                                cliente cadastrado ainda.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
         <!-- SEÇÃO 3: CADASTRAR / EDITAR -->
         <section id="cadastrar" class="section">
             <div class="top-bar">
@@ -471,13 +546,13 @@
             const links = document.querySelectorAll('.nav-link');
             const sections = document.querySelectorAll('.section');
 
-            // Se houver um produto sendo editado, abre a aba de cadastro automaticamente
+            // Ativa a aba inicial (Dashboard, a menos que esteja editando)
             {% if editando %}
             document.getElementById('cadastrar').classList.add('active');
             document.querySelector('[data-target="cadastrar"]').classList.add('active');
             {% else %}
-            document.getElementById('pedidos').classList.add('active');
-            document.querySelector('[data-target="pedidos"]').classList.add('active');
+            document.getElementById('dashboard').classList.add('active');
+            document.querySelector('[data-target="dashboard"]').classList.add('active');
             {% endif %}
 
             links.forEach(link => {
