@@ -221,21 +221,41 @@ def admin_secreto():
     conn = get_db_connection()
     cursor = conn.cursor(cursor_factory=psycopg2.extras.DictCursor)
     
+    # Busca os dados para o painel
     cursor.execute('SELECT * FROM produtos')
     produtos = cursor.fetchall()
     
     cursor.execute('SELECT * FROM pedidos ORDER BY data DESC')
     pedidos = cursor.fetchall()
     
+    cursor.execute('SELECT id, nome, email, cpf FROM usuarios ORDER BY id DESC')
+    usuarios = cursor.fetchall()
+    
+    # Lógica para editar produto
     editar_id = request.args.get('editar')
     editando = None
     if editar_id:
         cursor.execute('SELECT * FROM produtos WHERE id = %s', (editar_id,))
         editando = cursor.fetchone()
+    
+    # Cálculos para o Dashboard (Visão Geral)
+    total_vendas = sum(p['total'] for p in pedidos)
+    qtd_pedidos = len(pedidos)
+    qtd_produtos = len(produtos)
+    qtd_clientes = len(usuarios)
         
     cursor.close()
     conn.close()
-    return render_template('admin.html', produtos=produtos, pedidos=pedidos, editando=editando)
+    
+    return render_template('admin.html', 
+                           produtos=produtos, 
+                           pedidos=pedidos, 
+                           usuarios=usuarios, 
+                           editando=editando,
+                           total_vendas=total_vendas,
+                           qtd_pedidos=qtd_pedidos,
+                           qtd_produtos=qtd_produtos,
+                           qtd_clientes=qtd_clientes)
 
 @app.route('/admin/adicionar', methods=['POST'])
 @login_required

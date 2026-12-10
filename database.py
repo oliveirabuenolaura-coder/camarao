@@ -29,7 +29,7 @@ def criar_banco():
         )
     ''')
 
-    # Tabela de Usuários (NOVO)
+    # Tabela de Usuários
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS usuarios (
             id SERIAL PRIMARY KEY,
@@ -52,7 +52,7 @@ def criar_banco():
         )
     ''')
 
-    # Tabela de Pedidos (Atualizada com CPF e ID do Usuário)
+    # Tabela de Pedidos
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS pedidos (
             id SERIAL PRIMARY KEY,
@@ -72,7 +72,7 @@ def criar_banco():
     except psycopg2.errors.DuplicateColumn:
         conn.rollback() # Se a coluna já existir, ignora o erro
 
-    # Cria um usuário Admin padrão para você poder entrar no painel
+    # Cria um usuário Admin padrão
     cursor.execute("SELECT * FROM usuarios WHERE email = 'admin@loja.com'")
     if not cursor.fetchone():
         senha_criptografada = generate_password_hash('admin123')
