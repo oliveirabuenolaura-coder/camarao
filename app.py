@@ -16,7 +16,6 @@ app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 criar_banco()
 
-# Configuração do Flask-Login
 login_manager = LoginManager()
 login_manager.init_app(app)
 login_manager.login_view = 'login'
@@ -44,8 +43,109 @@ def load_user(user_id):
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
+@app.route('/')
+def index():
+    conn = get_db_connection()
+    cursor = conn.cursor(cursor_factory=psycopg2.extras.DictCursor)
+    cursor.execute('SELECT * FROM produtos')
+    produtos = cursor.fetchall()
+    cursor.close()
+    conn.close()
+    return render_template('index.html', produtos=produtos)
+
+# ROTA DO PRODUTO (Estava faltando ou com erro)
+@app.route('/produto/<int:id>')
+def produto(id):
+    conn = get_db_connection()
+    cursor = conn.cursor(cursor_factory=psycopg2.extras.DictCursor)
+    cursor.execute('SELECT * FROM produtos WHERE id = %s', (id,))
+    p = cursor.fetchone()
+    cursor.close()
+    conn.close()
+    if not p:
+        return "Produto não encontrado", 404
+    return render_template('produto.html', produto=p)
+
+@app.route('/add_carrinho/<int:id>')
+@login_required
+def add_carrinho(id):
+    conn = get_db_connection()
+    cursor = conn.cursor(cursor_factory=psycopg2.extras.DictCursor)
+    
+    cursor.execute('SELECT * FROM carrinho WHERE usuario_id = %s AND produto_id = %s', (current_user.id, id))
+    existe = cursor.fetchone()
+    
+    if existe:
+        cursor.execute('UPDATE carrinho SET quantidade = quantidade + 1 WHERE usuario_id = %s AND produto_id = %s', (current_user.id, id))
+    else:
+        cursor.execute('INSERT INTO carrinho (usuario_id, produto_id, quantidade) VALUES (%s, %s, 1)', (current_user.id, id))
+    conn.commit()
+    cursor.close()
+    conn.close()
+    flash('Produto adicionado ao carrinho! 🛒', 'success')
+    return redirect(url_for('index'))
+
+@app.route('/carrinho')
+@login_required
+def carrinho():
+    conn = get_db_connection()
+    cursor = conn.cursor(cursor_factory=psycopg2.extras.DictCursor)
+    cursor.execute('''
+        SELECT c.id, c.quantidade, p.nome, p.preco, p.imagem, p.id as produto_id
+        FROM carrinho c JOIN produtos p ON p.id = c.produto_id WHERE c.usuario_id = %s
+    ''', (current_user.id,))
+    itens = cursor.fetchall()
+    total = sum(item['preco'] * item['quantidade'] for item in itens)
+    cursor.close()
+    conn.close()
+    return render_template('carrinho.html', itens=itens, total=total)
+
+@app.route('/remover/<int:id>')
+@login_required
+def remover(id):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute('DELETE FROM carrinho WHERE id = %s AND usuario_id = %s', (id, current_user.id))
+    conn.commit()
+    cursor.close()
+    conn.close()
+    return redirect(url_for('carrinho'))
+
+@app.route('/finalizar', methods=['POST'])
+@login_required
+def finalizar():
+    cpf = request.form.get('cpf')
+    conn = get_db_connection()
+    cursor = conn.cursor(cursor_factory=psycopg2.extras.DictCursor)
+    
+    cursor.execute('SELECT c.quantidade, p.preco FROM carrinho c JOIN produtos p ON p.id = c.produto_id WHERE c.usuario_id = %s', (current_user.id,))
+    itens = cursor.fetchall()
+    total = sum(i['preco'] * i['quantidade'] for i in itens)
+    
+    cursor.execute('''
+        INSERT INTO pedidos (usuario_id, cliente, cpf, total) VALUES (%s, %s, %s, %s)
+    ''', (current_user.id, current_user.nome, cpf, total))
+    
+    cursor.execute('DELETE FROM carrinho WHERE usuario_id = %s', (current_user.id,))
+    conn.commit()
+    cursor.close()
+    conn.close()
+    flash(f'Pedido finalizado com sucesso! Obrigado, {current_user.nome}.', 'success')
+    return redirect(url_for('index'))
+
+@app.route('/meus_pedidos')
+@login_required
+def meus_pedidos():
+    conn = get_db_connection()
+    cursor = conn.cursor(cursor_factory=psycopg2.extras.DictCursor)
+    cursor.execute('SELECT * FROM pedidos WHERE usuario_id = %s ORDER BY data DESC', (current_user.id,))
+    pedidos = cursor.fetchall()
+    cursor.close()
+    conn.close()
+    return render_template('meus_pedidos.html', pedidos=pedidos)
+
 # ==========================================
-# ROTAS DE AUTENTICAÇÃO (LOGIN E CADASTRO)
+# AUTENTICAÇÃO
 # ==========================================
 @app.route('/cadastro', methods=['GET', 'POST'])
 def cadastro():
@@ -63,8 +163,7 @@ def cadastro():
             return redirect(url_for('cadastro'))
             
         senha_hash = generate_password_hash(senha)
-        cursor.execute('INSERT INTO usuarios (nome, email, senha_hash) VALUES (%s, %s, %s)',
-                       (nome, email, senha_hash))
+        cursor.execute('INSERT INTO usuarios (nome, email, senha_hash) VALUES (%s, %s, %s)', (nome, email, senha_hash))
         conn.commit()
         cursor.close()
         conn.close()
@@ -93,7 +192,6 @@ def login():
             return redirect(url_for('index'))
         else:
             flash('E-mail ou senha incorretos.', 'error')
-            
     return render_template('login.html')
 
 @app.route('/logout')
@@ -104,121 +202,19 @@ def logout():
     return redirect(url_for('index'))
 
 # ==========================================
-# ROTAS DA LOJA
-# ==========================================
-@app.route('/')
-def index():
-    conn = get_db_connection()
-    cursor = conn.cursor(cursor_factory=psycopg2.extras.DictCursor)
-    cursor.execute('SELECT * FROM produtos')
-    produtos = cursor.fetchall()
-    cursor.close()
-    conn.close()
-    return render_template('index.html', produtos=produtos)
-
-@app.route('/add_carrinho/<int:id>')
-@login_required
-def add_carrinho(id):
-    conn = get_db_connection()
-    cursor = conn.cursor(cursor_factory=psycopg2.extras.DictCursor)
-    
-    cursor.execute('SELECT * FROM carrinho WHERE usuario_id = %s AND produto_id = %s', (current_user.id, id))
-    existe = cursor.fetchone()
-    
-    if existe:
-        cursor.execute('UPDATE carrinho SET quantidade = quantidade + 1 WHERE usuario_id = %s AND produto_id = %s', (current_user.id, id))
-    else:
-        cursor.execute('INSERT INTO carrinho (usuario_id, produto_id, quantidade) VALUES (%s, %s, 1)', (current_user.id, id))
-    conn.commit()
-    cursor.close()
-    conn.close()
-    flash('Produto adicionado ao carrinho! 🛒', 'success')
-    return redirect(url_for('index'))
-
-@app.route('/carrinho')
-@login_required
-def carrinho():
-    conn = get_db_connection()
-    cursor = conn.cursor(cursor_factory=psycopg2.extras.DictCursor)
-    
-    cursor.execute('''
-        SELECT c.id, c.quantidade, p.nome, p.preco, p.imagem, p.id as produto_id
-        FROM carrinho c 
-        JOIN produtos p ON p.id = c.produto_id
-        WHERE c.usuario_id = %s
-    ''', (current_user.id,))
-    itens = cursor.fetchall()
-    
-    total = sum(item['preco'] * item['quantidade'] for item in itens)
-    cursor.close()
-    conn.close()
-    return render_template('carrinho.html', itens=itens, total=total)
-
-@app.route('/remover/<int:id>')
-@login_required
-def remover(id):
-    conn = get_db_connection()
-    cursor = conn.cursor()
-    cursor.execute('DELETE FROM carrinho WHERE id = %s AND usuario_id = %s', (id, current_user.id))
-    conn.commit()
-    cursor.close()
-    conn.close()
-    return redirect(url_for('carrinho'))
-
-@app.route('/finalizar', methods=['POST'])
-@login_required
-def finalizar():
-    cpf = request.form.get('cpf')
-    
-    conn = get_db_connection()
-    cursor = conn.cursor(cursor_factory=psycopg2.extras.DictCursor)
-    
-    cursor.execute('SELECT c.quantidade, p.preco FROM carrinho c JOIN produtos p ON p.id = c.produto_id WHERE c.usuario_id = %s', (current_user.id,))
-    itens = cursor.fetchall()
-    total = sum(i['preco'] * i['quantidade'] for i in itens)
-    
-    # Salva o pedido com o Nome, CPF e ID do cliente logado
-    cursor.execute('''
-        INSERT INTO pedidos (usuario_id, cliente, cpf, total) 
-        VALUES (%s, %s, %s, %s)
-    ''', (current_user.id, current_user.nome, cpf, total))
-    
-    # Limpa apenas o carrinho desse usuário
-    cursor.execute('DELETE FROM carrinho WHERE usuario_id = %s', (current_user.id,))
-    conn.commit()
-    cursor.close()
-    conn.close()
-    flash(f'Pedido finalizado com sucesso! Obrigado, {current_user.nome}.', 'success')
-    return redirect(url_for('index'))
-
-@app.route('/meus_pedidos')
-@login_required
-def meus_pedidos():
-    conn = get_db_connection()
-    cursor = conn.cursor(cursor_factory=psycopg2.extras.DictCursor)
-    cursor.execute('SELECT * FROM pedidos WHERE usuario_id = %s ORDER BY data DESC', (current_user.id,))
-    pedidos = cursor.fetchall()
-    cursor.close()
-    conn.close()
-    return render_template('meus_pedidos.html', pedidos=pedidos)
-
-# ==========================================
 # PAINEL ADMINISTRATIVO 
 # ==========================================
 @app.route('/admin-secreto')
 @login_required
 def admin_secreto():
-    # Segurança: Apenas o email admin@loja.com pode acessar o painel
     if current_user.email != 'admin@loja.com':
         flash('Acesso negado. Área restrita.', 'error')
         return redirect(url_for('index'))
 
     conn = get_db_connection()
     cursor = conn.cursor(cursor_factory=psycopg2.extras.DictCursor)
-    
     cursor.execute('SELECT * FROM produtos')
     produtos = cursor.fetchall()
-    
     cursor.execute('SELECT * FROM pedidos ORDER BY data DESC')
     pedidos = cursor.fetchall()
     
@@ -236,7 +232,6 @@ def admin_secreto():
 @login_required
 def admin_adicionar():
     if current_user.email != 'admin@loja.com': return redirect(url_for('index'))
-    # ... (O código para adicionar produto continua igual ao anterior) ...
     nome = request.form['nome']
     descricao = request.form['descricao']
     preco = request.form['preco']
@@ -266,6 +261,45 @@ def admin_adicionar():
     cursor.close()
     conn.close()
     flash('Produto adicionado com sucesso! ✅', 'success')
+    return redirect(url_for('admin_secreto'))
+
+@app.route('/admin/editar/<int:id>', methods=['POST'])
+@login_required
+def admin_editar(id):
+    if current_user.email != 'admin@loja.com': return redirect(url_for('index'))
+    conn = get_db_connection()
+    cursor = conn.cursor(cursor_factory=psycopg2.extras.DictCursor)
+    cursor.execute('SELECT * FROM produtos WHERE id = %s', (id,))
+    produto = cursor.fetchone()
+    
+    nome = request.form['nome']
+    descricao = request.form['descricao']
+    preco = request.form['preco']
+    tamanho = request.form['tamanho']
+    cor = request.form['cor']
+    estoque = request.form['estoque']
+    
+    link_imagem = request.form.get('link_imagem', '').strip()
+    imagem_nome = produto['imagem'] 
+    
+    if link_imagem:
+        imagem_nome = link_imagem
+    elif 'foto' in request.files:
+        file = request.files['foto']
+        if file and file.filename != '' and allowed_file(file.filename):
+            filename = secure_filename(file.filename)
+            file.save(os.path.join(app.config['UPLOAD_FOLDER'], filename))
+            imagem_nome = f"uploads/{filename}"
+
+    cursor.execute('''
+        UPDATE produtos 
+        SET nome=%s, descricao=%s, preco=%s, tamanho=%s, cor=%s, estoque=%s, imagem=%s
+        WHERE id=%s
+    ''', (nome, descricao, preco, tamanho, cor, estoque, imagem_nome, id))
+    conn.commit()
+    cursor.close()
+    conn.close()
+    flash('Produto atualizado com sucesso! ✏️', 'success')
     return redirect(url_for('admin_secreto'))
 
 @app.route('/admin/deletar/<int:id>')
