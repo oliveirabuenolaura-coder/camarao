@@ -15,75 +15,81 @@ def criar_banco():
     conn = get_db_connection()
     cursor = conn.cursor()
 
-    # Tabela de Produtos
+    # 1. Cria as tabelas básicas (se não existirem)
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS produtos (
-            id SERIAL PRIMARY KEY,
-            nome TEXT NOT NULL,
-            descricao TEXT,
-            preco REAL NOT NULL,
-            tamanho TEXT,
-            cor TEXT,
-            estoque INTEGER DEFAULT 0,
-            imagem TEXT
+            id SERIAL PRIMARY KEY, nome TEXT NOT NULL, descricao TEXT, preco REAL NOT NULL,
+            tamanho TEXT, cor TEXT, estoque INTEGER DEFAULT 0, imagem TEXT
         )
     ''')
-
-    # Tabela de Usuários
+    
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS usuarios (
-            id SERIAL PRIMARY KEY,
-            nome TEXT NOT NULL,
-            email TEXT UNIQUE NOT NULL,
-            senha_hash TEXT NOT NULL,
-            cpf TEXT
+            id SERIAL PRIMARY KEY, nome TEXT NOT NULL, email TEXT UNIQUE NOT NULL,
+            senha_hash TEXT NOT NULL, cpf TEXT
         )
     ''')
-
-    # Tabela de Carrinho
+    
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS carrinho (
-            id SERIAL PRIMARY KEY,
-            usuario_id INTEGER NOT NULL,
-            produto_id INTEGER NOT NULL,
-            quantidade INTEGER DEFAULT 1,
-            FOREIGN KEY (usuario_id) REFERENCES usuarios(id),
+            id SERIAL PRIMARY KEY, usuario_id INTEGER NOT NULL, produto_id INTEGER NOT NULL,
+            quantidade INTEGER DEFAULT 1, FOREIGN KEY (usuario_id) REFERENCES usuarios(id),
             FOREIGN KEY (produto_id) REFERENCES produtos(id)
         )
     ''')
-
-    # Tabela de Pedidos (com status e forma de pagamento)
+    
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS pedidos (
-            id SERIAL PRIMARY KEY,
-            usuario_id INTEGER,
-            cliente TEXT,
-            cpf TEXT, 
-            total REAL,
-            status_pagamento TEXT DEFAULT 'Pendente',
-            forma_pagamento TEXT,
+            id SERIAL PRIMARY KEY, usuario_id INTEGER, cliente TEXT, cpf TEXT, total REAL,
+            status_pagamento TEXT DEFAULT 'Pendente', forma_pagamento TEXT,
             data TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     ''')
 
-    # --- MÁGICA PARA MIGRAR TABELAS ANTIGAS ---
+    # 2. MÁGICA: Verifica e adiciona as colunas novas automaticamente (Migração)
     try:
-        cursor.execute("ALTER TABLE pedidos ADD COLUMN status_pagamento TEXT DEFAULT 'Pendente'")
-        cursor.execute("ALTER TABLE pedidos ADD COLUMN forma_pagamento TEXT")
-        cursor.execute("ALTER TABLE pedidos ADD COLUMN cpf TEXT")
-        cursor.execute("ALTER TABLE pedidos ADD COLUMN usuario_id INTEGER")
-        cursor.execute("ALTER TABLE carrinho ADD COLUMN usuario_id INTEGER")
-    except psycopg2.errors.DuplicateColumn:
-        conn.rollback() # Se a coluna já existir, ignora o erro
+        # Verifica se a coluna 'forma_pagamento' já existe na tabela 'pedidos'
+        cursor.execute("""
+            SELECT column_name 
+            FROM information_schema.columns 
+            WHERE table_name='pedidos' AND column_name='forma_pagamento';
+        """)
+        if not cursor.fetchone():
+            cursor.execute("ALTER TABLE pedidos ADD COLUMN forma_pagamento TEXT")
+            print("✅ Coluna forma_pagamento adicionada com sucesso!")
+            
+        # Verifica se a coluna 'status_pagamento' já existe
+        cursor.execute("""
+            SELECT column_name 
+            FROM information_schema.columns 
+            WHERE table_name='pedidos' AND column_name='status_pagamento';
+        """)
+        if not cursor.fetchone():
+            cursor.execute("ALTER TABLE pedidos ADD COLUMN status_pagamento TEXT DEFAULT 'Pendente'")
+            print("✅ Coluna status_pagamento adicionada com sucesso!")
+            
+        # Verifica se a coluna 'usuario_id' já existe em 'pedidos'
+        cursor.execute("""
+            SELECT column_name 
+            FROM information_schema.columns 
+            WHERE table_name='pedidos' AND column_name='usuario_id';
+        """)
+        if not cursor.fetchone():
+            cursor.execute("ALTER TABLE pedidos ADD COLUMN usuario_id INTEGER")
+            print("✅ Coluna usuario_id adicionada com sucesso!")
+            
+    except Exception as e:
+        print(f"Erro na migração: {e}")
+        conn.rollback()
 
-    # Cria um usuário Admin padrão
+    # 3. Cria o Admin padrão
     cursor.execute("SELECT * FROM usuarios WHERE email = 'admin@loja.com'")
     if not cursor.fetchone():
         senha_criptografada = generate_password_hash('admin123')
         cursor.execute("INSERT INTO usuarios (nome, email, senha_hash) VALUES (%s, %s, %s)",
                        ('Administrador', 'admin@loja.com', senha_criptografada))
 
-    # Popula com produtos iniciais
+    # 4. Popula com produtos iniciais (se estiver vazio)
     cursor.execute('SELECT COUNT(*) FROM produtos')
     if cursor.fetchone()[0] == 0:
         produtos_iniciais = [
