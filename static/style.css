@@ -1,17 +1,421 @@
-/* Estilos para Login e Cadastro */
-.auth-container {
-    max-width: 400px;
-    margin: 4rem auto;
-    background: white;
+/* =========================================
+   RESET E CONFIGURAÇÕES GERAIS
+   ========================================= */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --primary: #1d1d1f;
+    --primary-hover: #000000;
+    --accent: #ff3b30;
+    --bg-color: #ffffff;
+    --bg-light: #f5f5f7;
+    --text-dark: #1d1d1f;
+    --text-light: #86868b;
+    --border-color: #e5e5ea;
+    --radius: 16px;
+    --shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-dark);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+    max-width: 1200px;
+    margin: 3rem auto;
+    padding: 0 2rem;
+    width: 100%;
+}
+
+h2 {
+    font-size: 2.2rem;
+    font-weight: 700;
+    letter-spacing: -1px;
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+/* =========================================
+   HEADER E NAVEGAÇÃO
+   ========================================= */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem 5%;
+    border-bottom: 1px solid var(--border-color);
+    position: sticky;
+    top: 0;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    z-index: 100;
+}
+
+header h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    cursor: pointer;
+    user-select: none;
+}
+
+header nav {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+header nav a {
+    color: var(--text-dark);
+    text-decoration: none;
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: opacity 0.2s;
+}
+
+header nav a:hover {
+    opacity: 0.6;
+}
+
+header nav span {
+    font-size: 0.9rem;
+    color: var(--text-light);
+}
+
+/* =========================================
+   GRID DE PRODUTOS (VITRINE)
+   ========================================= */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 2.5rem 2rem;
+}
+
+.card {
+    background: var(--bg-color);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    transition: transform 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+.card .img {
+    width: 100%;
+    aspect-ratio: 3/4;
+    /* Proporção ideal para roupas */
+    background: var(--bg-light);
+    border-radius: var(--radius);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 5rem;
+    text-decoration: none;
+    overflow: hidden;
+    margin-bottom: 1rem;
+}
+
+.card .img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+}
+
+.card:hover .img img {
+    transform: scale(1.05);
+}
+
+/* Efeito de zoom na foto */
+
+.card h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+    color: var(--text-dark);
+}
+
+.card p {
+    color: var(--text-light);
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.card .preco {
+    color: var(--text-dark);
+    font-weight: 700;
+    font-size: 1.2rem;
+    margin: 0.5rem 0 1rem 0;
+}
+
+/* =========================================
+   BOTÕES
+   ========================================= */
+.btn {
+    display: inline-block;
+    background-color: var(--primary);
+    color: white;
+    padding: 0.8rem 2rem;
+    border-radius: 30px;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+    width: 100%;
+    text-align: center;
+}
+
+.btn:hover {
+    background-color: var(--primary-hover);
+    transform: scale(1.02);
+}
+
+.btn-grande {
+    padding: 1.2rem 2rem;
+    font-size: 1.1rem;
+}
+
+.btn-remover {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.9rem;
+}
+
+.btn-remover:hover {
+    text-decoration: underline;
+}
+
+/* =========================================
+   PÁGINA DO PRODUTO (DETALHES)
+   ========================================= */
+.produto-detalhe {
+    display: flex;
+    gap: 4rem;
+    align-items: center;
+    max-width: 1000px;
+    margin: 0 auto;
+    background: #ffffff;
     padding: 3rem;
+    border-radius: 24px;
+    box-shadow: var(--shadow);
+}
+
+.img-grande {
+    flex: 1;
+    background: var(--bg-light);
     border-radius: 20px;
-    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem;
+    min-height: 400px;
+    max-height: 600px;
+    overflow: hidden;
+}
+
+.product-image {
+    max-width: 100%;
+    max-height: 500px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 12px;
+}
+
+.info-produto {
+    flex: 1;
+}
+
+.info-produto h2 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    text-align: left;
+    letter-spacing: -1px;
+}
+
+.info-produto .descricao {
+    color: var(--text-light);
+    font-size: 1.1rem;
+    margin-bottom: 2rem;
+    line-height: 1.6;
+}
+
+.info-produto .preco {
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 1.5rem;
+}
+
+.info-produto p {
+    color: var(--text-light);
+    margin-bottom: 0.5rem;
+    font-size: 1rem;
+}
+
+.info-produto strong {
+    color: var(--text-dark);
+    font-weight: 600;
+}
+
+/* =========================================
+   CARRINHO E TABELAS
+   ========================================= */
+.tabela-container {
+    background: var(--bg-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin: 2rem 0;
+    box-shadow: var(--shadow);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th {
+    padding: 1.2rem;
+    text-align: left;
+    font-weight: 600;
+    color: var(--text-light);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+td {
+    padding: 1.2rem;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 1rem;
+    vertical-align: middle;
+}
+
+tr:last-child td {
+    border-bottom: none;
+}
+
+td img {
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+    border-radius: 8px;
+    vertical-align: middle;
+    margin-right: 12px;
+}
+
+.total {
+    text-align: right;
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin: 2rem 0;
+    letter-spacing: -0.5px;
+}
+
+.form-finalizar {
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+}
+
+.form-finalizar input {
+    padding: 1rem 1.5rem;
+    border: 1px solid var(--border-color);
+    border-radius: 30px;
+    font-size: 1rem;
+    flex: 1;
+    max-width: 300px;
+    outline: none;
+    transition: border 0.3s;
+}
+
+.form-finalizar input:focus {
+    border-color: var(--text-dark);
+}
+
+.form-finalizar button {
+    width: auto;
+}
+
+/* =========================================
+   MENSAGENS FLASH E ESTADOS VAZIOS
+   ========================================= */
+.flash {
+    background-color: #f5f5f7;
+    color: var(--text-dark);
+    padding: 1rem 2rem;
+    margin: 1rem auto;
+    max-width: 1200px;
+    border-radius: 12px;
+    text-align: center;
+    font-weight: 500;
+    border: 1px solid var(--border-color);
+}
+
+.flash-error {
+    background-color: #fee2e2;
+    color: #dc2626;
+    border-color: #fecaca;
+}
+
+.vazio {
+    text-align: center;
+    padding: 5rem 2rem;
+}
+
+.vazio p {
+    font-size: 1.2rem;
+    color: var(--text-light);
+    margin-bottom: 2rem;
+}
+
+/* =========================================
+   LOGIN E CADASTRO
+   ========================================= */
+.auth-container {
+    max-width: 420px;
+    margin: 4rem auto;
+    background: var(--bg-color);
+    padding: 3rem;
+    border-radius: 24px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border-color);
     text-align: center;
 }
 
 .auth-container h2 {
     margin-bottom: 2rem;
     font-size: 1.8rem;
+    font-weight: 700;
 }
 
 .auth-form {
@@ -23,9 +427,15 @@
 .auth-form input {
     width: 100%;
     padding: 1rem;
-    border: 1px solid #e5e5ea;
+    border: 1px solid var(--border-color);
     border-radius: 12px;
     font-size: 1rem;
+    outline: none;
+    transition: border 0.3s;
+}
+
+.auth-form input:focus {
+    border-color: var(--text-dark);
 }
 
 .auth-form button {
@@ -35,23 +445,83 @@
 
 .auth-container p {
     margin-top: 1.5rem;
-    color: #86868b;
+    color: var(--text-light);
     font-size: 0.9rem;
 }
 
 .auth-container a {
-    color: #1d1d1f;
-    font-weight: 500;
+    color: var(--text-dark);
+    font-weight: 600;
+    text-decoration: none;
 }
 
-/* Estilo para mensagens de erro no flash */
-.flash-error {
-    background-color: #fee2e2;
-    color: #dc2626;
-    border-color: #fecaca;
+.auth-container a:hover {
+    text-decoration: underline;
 }
 
-/* Botões no cabeçalho */
-header nav a {
-    margin-left: 1rem;
+/* =========================================
+   FOOTER
+   ========================================= */
+footer {
+    text-align: center;
+    padding: 3rem;
+    color: var(--text-light);
+    font-size: 0.9rem;
+    border-top: 1px solid var(--border-color);
+    margin-top: auto;
+}
+
+/* =========================================
+   RESPONSIVIDADE (CELULAR)
+   ========================================= */
+@media (max-width: 768px) {
+    header {
+        flex-direction: column;
+        gap: 1rem;
+        padding: 1rem;
+    }
+
+    header nav {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 1rem;
+    }
+
+    main {
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+
+    .produto-detalhe {
+        flex-direction: column;
+        padding: 1.5rem;
+        gap: 2rem;
+    }
+
+    .info-produto h2 {
+        text-align: center;
+    }
+
+    .img-grande {
+        min-height: auto;
+        width: 100%;
+    }
+
+    .form-finalizar {
+        flex-direction: column;
+    }
+
+    .form-finalizar input {
+        max-width: 100%;
+    }
+
+    .form-finalizar button {
+        width: 100%;
+    }
+
+    th,
+    td {
+        padding: 1rem 0.5rem;
+        font-size: 0.9rem;
+    }
 }
