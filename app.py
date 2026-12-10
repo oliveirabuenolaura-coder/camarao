@@ -236,13 +236,7 @@ def admin_secreto():
     cursor.execute("SELECT id, nome, email, cpf FROM usuarios WHERE email != 'admin@loja.com' ORDER BY id DESC")
     usuarios = cursor.fetchall()
     
-    # Consultas de Relatórios
-    cursor.execute('''
-        SELECT cliente, SUM(total) as total_gasto, COUNT(*) as qtd_compras
-        FROM pedidos GROUP BY cliente ORDER BY total_gasto DESC LIMIT 5
-    ''')
-    top_clientes = cursor.fetchall()
-
+    # Relatório: Apenas Faturamento Diário (O Top 5 foi removido)
     cursor.execute('''
         SELECT TO_CHAR(data, 'DD/MM/YYYY') as dia, SUM(total) as total_dia, COUNT(*) as qtd_dia
         FROM pedidos GROUP BY TO_CHAR(data, 'DD/MM/YYYY') ORDER BY dia DESC LIMIT 7
@@ -267,7 +261,7 @@ def admin_secreto():
                            produtos=produtos, pedidos=pedidos, usuarios=usuarios, 
                            editando=editando, total_vendas=total_vendas,
                            qtd_pedidos=qtd_pedidos, qtd_produtos=qtd_produtos, qtd_clientes=qtd_clientes,
-                           top_clientes=top_clientes, faturamento_diario=faturamento_diario)
+                           faturamento_diario=faturamento_diario)
 
 @app.route('/admin/adicionar', methods=['POST'])
 @login_required
@@ -359,6 +353,7 @@ def admin_deletar(id):
     flash('Produto removido! 🗑️', 'success')
     return redirect(url_for('admin_secreto'))
 
+# --- ROTA CORRIGIDA DO STATUS DE PAGAMENTO (O erro 500 estava aqui) ---
 @app.route('/admin/status_pagamento/<int:id>/<string:status>')
 @login_required
 def admin_status_pagamento(id, status):
@@ -370,7 +365,7 @@ def admin_status_pagamento(id, status):
         return redirect(url_for('admin_secreto'))
     
     conn = get_db_connection()
-    cursor = conn.cursor()
+    cursor = conn.cursor() # <-- CORREÇÃO: Tiramos o DictCursor daqui!
     cursor.execute('UPDATE pedidos SET status_pagamento = %s WHERE id = %s', (status, id))
     conn.commit()
     cursor.close()

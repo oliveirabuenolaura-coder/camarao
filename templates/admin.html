@@ -274,6 +274,8 @@
             font-size: 0.8rem;
             font-weight: 600;
             transition: 0.2s;
+            border: none;
+            cursor: pointer;
         }
 
         .btn-editar {
@@ -370,7 +372,7 @@
             </div>
         </section>
 
-        <!-- PEDIDOS -->
+        <!-- PEDIDOS (CORRIGIDO) -->
         <section id="pedidos" class="section">
             <div class="top-bar">
                 <h1>Histórico de Pedidos</h1>
@@ -404,21 +406,21 @@
                                 {% elif ped['forma_pagamento'] == 'Cartão de Débito' %}
                                 <span style="color: #ff9500; font-weight: bold;">💳 Débito</span>
                                 {% else %}
-                                {{ ped['forma_pagamento'] }}
+                                -
                                 {% endif %}
                             </td>
                             <td>
                                 {% if ped['status_pagamento'] == 'Pago' %}
                                 <span
-                                    style="background: #e8f5e9; color: #2e7d32; padding: 0.3rem 0.6rem; border-radius: 6px; font-size: 0.8rem; font-weight: bold;">✅
+                                    style="background: #e8f5e9; color: #2e7d32; padding: 0.3rem 0.6rem; border-radius: 6px; font-size: 0.8rem; font-weight: bold; display: inline-block;">✅
                                     Pago</span>
                                 {% elif ped['status_pagamento'] == 'Cancelado' %}
                                 <span
-                                    style="background: #fee2e2; color: #dc2626; padding: 0.3rem 0.6rem; border-radius: 6px; font-size: 0.8rem; font-weight: bold;">❌
+                                    style="background: #fee2e2; color: #dc2626; padding: 0.3rem 0.6rem; border-radius: 6px; font-size: 0.8rem; font-weight: bold; display: inline-block;">❌
                                     Cancelado</span>
                                 {% else %}
                                 <span
-                                    style="background: #fff3e0; color: #e65100; padding: 0.3rem 0.6rem; border-radius: 6px; font-size: 0.8rem; font-weight: bold;">⏳
+                                    style="background: #fff3e0; color: #e65100; padding: 0.3rem 0.6rem; border-radius: 6px; font-size: 0.8rem; font-weight: bold; display: inline-block;">⏳
                                     Pendente</span>
                                 {% endif %}
                             </td>
@@ -522,46 +524,14 @@
             </div>
         </section>
 
-        <!-- RELATÓRIOS -->
+        <!-- RELATÓRIOS (APENAS FATURAMENTO DIÁRIO) -->
         <section id="relatorios" class="section">
             <div class="top-bar">
                 <h1>Relatórios de Vendas</h1>
             </div>
 
-            <div class="box" style="margin-bottom: 2rem;">
-                <h3 style="font-size: 1.2rem; margin-bottom: 1.5rem; color: #1d1d1f;">🏆 Top 5 Clientes (Que mais
-                    gastaram)</h3>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Posição</th>
-                            <th>Cliente</th>
-                            <th>Qtd. Compras</th>
-                            <th>Total Gasto</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for c in top_clientes %}
-                        <tr>
-                            <td><strong>{{ loop.index }}º</strong></td>
-                            <td><strong>{{ c['cliente'] }}</strong></td>
-                            <td>{{ c['qtd_compras'] }} pedidos</td>
-                            <td style="color: var(--success); font-weight: 600;">R$ {{ "%.2f"|format(c['total_gasto'])
-                                }}</td>
-                        </tr>
-                        {% else %}
-                        <tr>
-                            <td colspan="4" style="text-align: center; color: var(--text-light); padding: 2rem;">Sem
-                                dados suficientes.</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-
             <div class="box">
-                <h3 style="font-size: 1.2rem; margin-bottom: 1.5rem; color: #1d1d1f;">📅 Faturamento Diário (Últimos
-                    dias)</h3>
+                <h3 style="font-size: 1.2rem; margin-bottom: 1.5rem; color: #1d1d1f;">📅 Faturamento Diário</h3>
                 <table>
                     <thead>
                         <tr>
