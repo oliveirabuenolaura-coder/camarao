@@ -52,7 +52,7 @@ def criar_banco():
         )
     ''')
 
-    # Tabela de Pedidos
+    # Tabela de Pedidos (com status e forma de pagamento)
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS pedidos (
             id SERIAL PRIMARY KEY,
@@ -60,12 +60,16 @@ def criar_banco():
             cliente TEXT,
             cpf TEXT, 
             total REAL,
+            status_pagamento TEXT DEFAULT 'Pendente',
+            forma_pagamento TEXT,
             data TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     ''')
 
-    # --- MÁGICA PARA MIGRAR TABELAS ANTIGAS (Caso o banco já exista) ---
+    # --- MÁGICA PARA MIGRAR TABELAS ANTIGAS ---
     try:
+        cursor.execute("ALTER TABLE pedidos ADD COLUMN status_pagamento TEXT DEFAULT 'Pendente'")
+        cursor.execute("ALTER TABLE pedidos ADD COLUMN forma_pagamento TEXT")
         cursor.execute("ALTER TABLE pedidos ADD COLUMN cpf TEXT")
         cursor.execute("ALTER TABLE pedidos ADD COLUMN usuario_id INTEGER")
         cursor.execute("ALTER TABLE carrinho ADD COLUMN usuario_id INTEGER")

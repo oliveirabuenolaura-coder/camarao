@@ -47,7 +47,7 @@ def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
 # ==========================================
-# ROTAS DA LOJA (VITRINE)
+# ROTAS DA LOJA
 # ==========================================
 @app.route('/')
 def index():
@@ -72,7 +72,7 @@ def produto(id):
     return render_template('produto.html', produto=p)
 
 # ==========================================
-# ROTAS DO CARRINHO (Exigem Login)
+# ROTAS DO CARRINHO
 # ==========================================
 @app.route('/add_carrinho/<int:id>')
 @login_required
@@ -123,6 +123,8 @@ def remover(id):
 @login_required
 def finalizar():
     cpf = request.form.get('cpf')
+    forma_pagamento = request.form.get('forma_pagamento')
+    
     conn = get_db_connection()
     cursor = conn.cursor(cursor_factory=psycopg2.extras.DictCursor)
     
@@ -130,13 +132,17 @@ def finalizar():
     itens = cursor.fetchall()
     total = sum(i['preco'] * i['quantidade'] for i in itens)
     
-    cursor.execute('INSERT INTO pedidos (usuario_id, cliente, cpf, total) VALUES (%s, %s, %s, %s)', (current_user.id, current_user.nome, cpf, total))
+    cursor.execute('''
+        INSERT INTO pedidos (usuario_id, cliente, cpf, total, forma_pagamento) 
+        VALUES (%s, %s, %s, %s, %s)
+    ''', (current_user.id, current_user.nome, cpf, total, forma_pagamento))
+    
     cursor.execute('DELETE FROM carrinho WHERE usuario_id = %s', (current_user.id,))
     
     conn.commit()
     cursor.close()
     conn.close()
-    flash(f'Pedido finalizado com sucesso! Obrigado, {current_user.nome}.', 'success')
+    flash(f'Pedido finalizado via {forma_pagamento}! Obrigado, {current_user.nome}.', 'success')
     return redirect(url_for('index'))
 
 @app.route('/meus_pedidos')
@@ -151,7 +157,7 @@ def meus_pedidos():
     return render_template('meus_pedidos.html', pedidos=pedidos)
 
 # ==========================================
-# ROTAS DE AUTENTICAÇÃO
+# AUTENTICAÇÃO
 # ==========================================
 @app.route('/cadastro', methods=['GET', 'POST'])
 def cadastro():
@@ -209,7 +215,7 @@ def logout():
     return redirect(url_for('index'))
 
 # ==========================================
-# PAINEL ADMINISTRATIVO (Protegido)
+# PAINEL ADMINISTRATIVO
 # ==========================================
 @app.route('/admin-secreto')
 @login_required
@@ -221,25 +227,34 @@ def admin_secreto():
     conn = get_db_connection()
     cursor = conn.cursor(cursor_factory=psycopg2.extras.DictCursor)
     
-    # Busca os dados para o painel
     cursor.execute('SELECT * FROM produtos')
     produtos = cursor.fetchall()
     
     cursor.execute('SELECT * FROM pedidos ORDER BY data DESC')
     pedidos = cursor.fetchall()
     
-    # AQUI ESTÁ A MÁGICA: Busca todos os usuários, MENOS o admin@loja.com
     cursor.execute("SELECT id, nome, email, cpf FROM usuarios WHERE email != 'admin@loja.com' ORDER BY id DESC")
     usuarios = cursor.fetchall()
     
-    # Lógica para editar produto
+    # Consultas de Relatórios
+    cursor.execute('''
+        SELECT cliente, SUM(total) as total_gasto, COUNT(*) as qtd_compras
+        FROM pedidos GROUP BY cliente ORDER BY total_gasto DESC LIMIT 5
+    ''')
+    top_clientes = cursor.fetchall()
+
+    cursor.execute('''
+        SELECT TO_CHAR(data, 'DD/MM/YYYY') as dia, SUM(total) as total_dia, COUNT(*) as qtd_dia
+        FROM pedidos GROUP BY TO_CHAR(data, 'DD/MM/YYYY') ORDER BY dia DESC LIMIT 7
+    ''')
+    faturamento_diario = cursor.fetchall()
+    
     editar_id = request.args.get('editar')
     editando = None
     if editar_id:
         cursor.execute('SELECT * FROM produtos WHERE id = %s', (editar_id,))
         editando = cursor.fetchone()
     
-    # Cálculos para o Dashboard (Visão Geral)
     total_vendas = sum(p['total'] for p in pedidos)
     qtd_pedidos = len(pedidos)
     qtd_produtos = len(produtos)
@@ -249,14 +264,10 @@ def admin_secreto():
     conn.close()
     
     return render_template('admin.html', 
-                           produtos=produtos, 
-                           pedidos=pedidos, 
-                           usuarios=usuarios, 
-                           editando=editando,
-                           total_vendas=total_vendas,
-                           qtd_pedidos=qtd_pedidos,
-                           qtd_produtos=qtd_produtos,
-                           qtd_clientes=qtd_clientes)
+                           produtos=produtos, pedidos=pedidos, usuarios=usuarios, 
+                           editando=editando, total_vendas=total_vendas,
+                           qtd_pedidos=qtd_pedidos, qtd_produtos=qtd_produtos, qtd_clientes=qtd_clientes,
+                           top_clientes=top_clientes, faturamento_diario=faturamento_diario)
 
 @app.route('/admin/adicionar', methods=['POST'])
 @login_required
@@ -346,6 +357,25 @@ def admin_deletar(id):
     cursor.close()
     conn.close()
     flash('Produto removido! 🗑️', 'success')
+    return redirect(url_for('admin_secreto'))
+
+@app.route('/admin/status_pagamento/<int:id>/<string:status>')
+@login_required
+def admin_status_pagamento(id, status):
+    if current_user.email != 'admin@loja.com': 
+        return redirect(url_for('index'))
+    
+    if status not in ['Pendente', 'Pago', 'Cancelado']:
+        flash('Status inválido.', 'error')
+        return redirect(url_for('admin_secreto'))
+    
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute('UPDATE pedidos SET status_pagamento = %s WHERE id = %s', (status, id))
+    conn.commit()
+    cursor.close()
+    conn.close()
+    flash(f'Status do pedido #{id} atualizado para {status}! 💳', 'success')
     return redirect(url_for('admin_secreto'))
 
 if __name__ == '__main__':

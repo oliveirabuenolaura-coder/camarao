@@ -33,7 +33,6 @@
             overflow: hidden;
         }
 
-        /* BARRA LATERAL */
         .sidebar {
             width: 260px;
             background: var(--sidebar-bg);
@@ -79,7 +78,6 @@
             padding-top: 1.5rem;
         }
 
-        /* CONTEÚDO PRINCIPAL */
         .main-content {
             flex: 1;
             padding: 3rem;
@@ -99,7 +97,6 @@
             letter-spacing: -0.5px;
         }
 
-        /* CARDS DASHBOARD */
         .dashboard-cards {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -132,7 +129,6 @@
             color: var(--success);
         }
 
-        /* SEÇÕES */
         .section {
             display: none;
             animation: fadeIn 0.3s ease;
@@ -154,7 +150,6 @@
             }
         }
 
-        /* TABELAS */
         .box {
             background: white;
             padding: 2rem;
@@ -198,7 +193,6 @@
             border: 1px solid var(--border);
         }
 
-        /* FORMULÁRIO */
         form {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -267,10 +261,10 @@
             opacity: 0.8;
         }
 
-        /* BOTÕES DE AÇÃO */
         .acoes {
             display: flex;
             gap: 0.5rem;
+            flex-wrap: wrap;
         }
 
         .btn-acao {
@@ -325,13 +319,13 @@
 
 <body>
 
-    <!-- BARRA LATERAL -->
     <aside class="sidebar">
         <h2>🕵️ Painel Admin</h2>
         <a href="#" class="nav-link" data-target="dashboard">📊 Visão Geral</a>
-        <a href="#" class="nav-link" data-target="pedidos">📦 Pedidos</a>
+        <a href="#" class="nav-link" data-target="pedidos">📦 Histórico de Pedidos</a>
         <a href="#" class="nav-link" data-target="produtos">👕 Meus Produtos</a>
         <a href="#" class="nav-link" data-target="clientes">👥 Clientes</a>
+        <a href="#" class="nav-link" data-target="relatorios">📈 Relatórios</a>
         <a href="#" class="nav-link" data-target="cadastrar">➕ Cadastrar Roupa</a>
 
         <div class="sidebar-bottom">
@@ -341,7 +335,6 @@
         </div>
     </aside>
 
-    <!-- CONTEÚDO PRINCIPAL -->
     <main class="main-content">
 
         {% with messages = get_flashed_messages() %}
@@ -352,7 +345,7 @@
         {% endif %}
         {% endwith %}
 
-        <!-- SEÇÃO 0: DASHBOARD -->
+        <!-- DASHBOARD -->
         <section id="dashboard" class="section">
             <div class="top-bar">
                 <h1>Visão Geral</h1>
@@ -377,10 +370,10 @@
             </div>
         </section>
 
-        <!-- SEÇÃO 1: PEDIDOS -->
+        <!-- PEDIDOS -->
         <section id="pedidos" class="section">
             <div class="top-bar">
-                <h1>Últimos Pedidos</h1>
+                <h1>Histórico de Pedidos</h1>
             </div>
             <div class="box">
                 <table>
@@ -390,7 +383,9 @@
                             <th>Cliente</th>
                             <th>CPF</th>
                             <th>Total</th>
-                            <th>Data</th>
+                            <th>Pagamento</th>
+                            <th>Status</th>
+                            <th>Ações</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -401,11 +396,44 @@
                             <td>{{ ped['cpf'] }}</td>
                             <td style="color: var(--success); font-weight: 600;">R$ {{ "%.2f"|format(ped['total']) }}
                             </td>
-                            <td style="color: var(--text-light);">{{ ped['data'] }}</td>
+                            <td>
+                                {% if ped['forma_pagamento'] == 'Pix' %}
+                                <span style="color: #32d74b; font-weight: bold;">⚡ Pix</span>
+                                {% elif ped['forma_pagamento'] == 'Cartão de Crédito' %}
+                                <span style="color: #007aff; font-weight: bold;">💳 Crédito</span>
+                                {% elif ped['forma_pagamento'] == 'Cartão de Débito' %}
+                                <span style="color: #ff9500; font-weight: bold;">💳 Débito</span>
+                                {% else %}
+                                {{ ped['forma_pagamento'] }}
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if ped['status_pagamento'] == 'Pago' %}
+                                <span
+                                    style="background: #e8f5e9; color: #2e7d32; padding: 0.3rem 0.6rem; border-radius: 6px; font-size: 0.8rem; font-weight: bold;">✅
+                                    Pago</span>
+                                {% elif ped['status_pagamento'] == 'Cancelado' %}
+                                <span
+                                    style="background: #fee2e2; color: #dc2626; padding: 0.3rem 0.6rem; border-radius: 6px; font-size: 0.8rem; font-weight: bold;">❌
+                                    Cancelado</span>
+                                {% else %}
+                                <span
+                                    style="background: #fff3e0; color: #e65100; padding: 0.3rem 0.6rem; border-radius: 6px; font-size: 0.8rem; font-weight: bold;">⏳
+                                    Pendente</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="acoes">
+                                    <a href="{{ url_for('admin_status_pagamento', id=ped['id'], status='Pago') }}"
+                                        class="btn-acao" style="background: #e8f5e9; color: #2e7d32;">Pago</a>
+                                    <a href="{{ url_for('admin_status_pagamento', id=ped['id'], status='Cancelado') }}"
+                                        class="btn-acao" style="background: #fee2e2; color: #dc2626;">Cancelar</a>
+                                </div>
+                            </td>
                         </tr>
                         {% else %}
                         <tr>
-                            <td colspan="5" style="text-align: center; color: var(--text-light); padding: 2rem;">Nenhum
+                            <td colspan="7" style="text-align: center; color: var(--text-light); padding: 2rem;">Nenhum
                                 pedido realizado ainda.</td>
                         </tr>
                         {% endfor %}
@@ -414,7 +442,7 @@
             </div>
         </section>
 
-        <!-- SEÇÃO 2: PRODUTOS -->
+        <!-- PRODUTOS -->
         <section id="produtos" class="section">
             <div class="top-bar">
                 <h1>Meus Produtos</h1>
@@ -460,7 +488,7 @@
             </div>
         </section>
 
-        <!-- SEÇÃO 4: CLIENTES -->
+        <!-- CLIENTES -->
         <section id="clientes" class="section">
             <div class="top-bar">
                 <h1>Clientes Cadastrados</h1>
@@ -494,7 +522,74 @@
             </div>
         </section>
 
-        <!-- SEÇÃO 3: CADASTRAR / EDITAR -->
+        <!-- RELATÓRIOS -->
+        <section id="relatorios" class="section">
+            <div class="top-bar">
+                <h1>Relatórios de Vendas</h1>
+            </div>
+
+            <div class="box" style="margin-bottom: 2rem;">
+                <h3 style="font-size: 1.2rem; margin-bottom: 1.5rem; color: #1d1d1f;">🏆 Top 5 Clientes (Que mais
+                    gastaram)</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Posição</th>
+                            <th>Cliente</th>
+                            <th>Qtd. Compras</th>
+                            <th>Total Gasto</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in top_clientes %}
+                        <tr>
+                            <td><strong>{{ loop.index }}º</strong></td>
+                            <td><strong>{{ c['cliente'] }}</strong></td>
+                            <td>{{ c['qtd_compras'] }} pedidos</td>
+                            <td style="color: var(--success); font-weight: 600;">R$ {{ "%.2f"|format(c['total_gasto'])
+                                }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" style="text-align: center; color: var(--text-light); padding: 2rem;">Sem
+                                dados suficientes.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="box">
+                <h3 style="font-size: 1.2rem; margin-bottom: 1.5rem; color: #1d1d1f;">📅 Faturamento Diário (Últimos
+                    dias)</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Pedidos no Dia</th>
+                            <th>Faturamento do Dia</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for f in faturamento_diario %}
+                        <tr>
+                            <td><strong>{{ f['dia'] }}</strong></td>
+                            <td>{{ f['qtd_dia'] }} pedidos</td>
+                            <td style="color: var(--success); font-weight: 600;">R$ {{ "%.2f"|format(f['total_dia']) }}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="3" style="text-align: center; color: var(--text-light); padding: 2rem;">Nenhuma
+                                venda realizada ainda.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- CADASTRAR / EDITAR -->
         <section id="cadastrar" class="section">
             <div class="top-bar">
                 <h1>{% if editando %}Editar Roupa{% else %}Cadastrar Nova Roupa{% endif %}</h1>
@@ -546,7 +641,7 @@
             const links = document.querySelectorAll('.nav-link');
             const sections = document.querySelectorAll('.section');
 
-            // Ativa a aba inicial (Dashboard, a menos que esteja editando)
+            // Ativa a aba inicial
             {% if editando %}
             document.getElementById('cadastrar').classList.add('active');
             document.querySelector('[data-target="cadastrar"]').classList.add('active');
