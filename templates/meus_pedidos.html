@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Meus Pedidos</h2>
+{% if pedidos %}
+<div class="tabela-container">
+    <table>
+        <tr>
+            <th>ID do Pedido</th>
+            <th>Data</th>
+            <th>CPF</th>
+            <th>Total</th>
+        </tr>
+        {% for p in pedidos %}
+        <tr>
+            <td>#{{ p['id'] }}</td>
+            <td>{{ p['data'].strftime('%d/%m/%Y %H:%M') }}</td>
+            <td>{{ p['cpf'] }}</td>
+            <td>R$ {{ "%.2f"|format(p['total']) }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% else %}
+<p>Você ainda não fez nenhum pedido.</p>
+{% endif %}
+{% endblock %}

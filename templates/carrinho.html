@@ -1,4 +1,3 @@
-
 {% extends 'base.html' %}
 {% block content %}
 <h2>🛒 Meu Carrinho</h2>
@@ -35,10 +34,12 @@
     </table>
 </div>
 <h3 class="total">Total: R$ {{ "%.2f"|format(total) }}</h3>
+
 <form method="POST" action="{{ url_for('finalizar') }}" class="form-finalizar">
-    <input type="text" name="cliente" placeholder="Seu nome completo" required>
-    <button type="submit" class="btn btn-grande">Finalizar Pedido ✅</button>
+    <input type="text" name="cpf" placeholder="Digite seu CPF (apenas números)" required maxlength="11">
+    <button type="submit" class="btn btn-grande">Finalizar Compra ✅</button>
 </form>
+
 {% else %}
 <div class="vazio">
     <p>Seu carrinho está vazio. 😢</p>
